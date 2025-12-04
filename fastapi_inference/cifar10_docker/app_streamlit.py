@@ -103,7 +103,7 @@ def plot_probabilities(probs_dict):
 
 # Main app
 def main():
-    st.markdown('<h1 class="main-header">🖼️ CIFAR-10 Image Classifier</h1>', 
+    st.markdown('<h1 class="main-header"> CIFAR-10 Image Classifier</h1>', 
                 unsafe_allow_html=True)
     
     # Check API health
@@ -122,16 +122,16 @@ def main():
         st.header("About")
         st.info(
             "This app classifies images into 10 CIFAR-10 categories:\n\n"
-            "🛩️ Airplane\n"
-            "🚗 Automobile\n"
-            "🐦 Bird\n"
-            "🐱 Cat\n"
-            "🦌 Deer\n"
-            "🐕 Dog\n"
-            "🐸 Frog\n"
-            "🐴 Horse\n"
-            "🚢 Ship\n"
-            "🚚 Truck"
+            " Airplane\n"
+            " Automobile\n"
+            " Bird\n"
+            " Cat\n"
+            " Deer\n"
+            " Dog\n"
+            " Frog\n"
+            " Horse\n"
+            " Ship\n"
+            " Truck"
         )
     
     # Main content
@@ -147,9 +147,9 @@ def main():
         
         if uploaded_file is not None:
             image = Image.open(uploaded_file)
-            st.image(image, caption="Uploaded Image", use_container_width=True)
+            st.image(image, caption="Uploaded Image", width=None)
             
-            if st.button("🔍 Classify", type="primary", use_container_width=True):
+            if st.button("🔍 Classify", type="primary"):
                 with st.spinner("Analyzing image..."):
                     # Reset file pointer
                     uploaded_file.seek(0)
