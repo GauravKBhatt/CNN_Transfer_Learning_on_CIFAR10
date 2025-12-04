@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or dataset, please cite the following technical report."
+title: "Learning Multiple Layers of Features from Tiny Images"
+authors:
+  - family-names: Krizhevsky
+    given-names: Alex
+date-released: 2009-04-08
+type: report
+publisher: "University of Toronto"
+abstract: "Technical report introducing CIFAR-10 and CIFAR-100 datasets and deep feature learning methods."
+preferred-citation:
+  type: report
+  title: "Learning Multiple Layers of Features from Tiny Images"
+  authors:
+    - family-names: Krizhevsky
+      given-names: Alex
+  year: 2009
+  institution: "University of Toronto"
