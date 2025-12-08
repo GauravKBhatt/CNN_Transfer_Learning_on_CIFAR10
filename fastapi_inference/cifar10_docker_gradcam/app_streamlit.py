@@ -2,6 +2,7 @@ import streamlit as st
 import requests
 from PIL import Image
 import io
+import base64
 import plotly.graph_objects as go
 import pandas as pd
 import os 
@@ -12,7 +13,7 @@ API_URL = os.getenv("API_URL", "http://localhost:8000")
 # Page config
 st.set_page_config(
     page_title="CIFAR-10 Image Classifier",
-    page_icon="🖼️",
+    page_icon="",
     layout="wide"
 )
 
@@ -112,9 +113,9 @@ def main():
         api_status = check_api_health()
         
         if api_status:
-            st.success("✅ API is running")
+            st.success(" API is running")
         else:
-            st.error("❌ API is not running")
+            st.error(" API is not running")
             st.info("Start the API with:\n```uvicorn api:app --reload```")
             return
         
@@ -137,32 +138,50 @@ def main():
     # Main content
     st.subheader("Upload Image")
     
-    col1, col2 = st.columns(2)
+    uploaded_file = st.file_uploader(
+        "Choose an image...",
+        type=['jpg', 'jpeg', 'png'],
+    )
     
-    with col1:
-        uploaded_file = st.file_uploader(
-            "Choose an image...",
-            type=['jpg', 'jpeg', 'png'],
-        )
+    if uploaded_file is not None:
+        image = Image.open(uploaded_file)
         
-        if uploaded_file is not None:
-            image = Image.open(uploaded_file)
-            st.image(image, caption="Uploaded Image", width=None)
+        if st.button(" Classify", type="primary"):
+            with st.spinner("Analyzing image..."):
+                # Reset file pointer
+                uploaded_file.seek(0)
+                result = predict_image(uploaded_file)
+                
+                if result:
+                    st.session_state['result'] = result
+                    st.session_state['original_image'] = image
+        
+        # Display images side by side
+        if 'result' in st.session_state and 'original_image' in st.session_state:
+            st.subheader("Visual Analysis")
             
-            if st.button("🔍 Classify", type="primary"):
-                with st.spinner("Analyzing image..."):
-                    # Reset file pointer
-                    uploaded_file.seek(0)
-                    result = predict_image(uploaded_file)
-                    
-                    if result:
-                        st.session_state['result'] = result
-    
-    with col2:
-        st.subheader("Prediction Results")
+            img_col1, img_col2 = st.columns(2)
+            
+            with img_col1:
+                st.markdown("**Original Image**")
+                st.image(st.session_state['original_image'], width=None)
+            
+            with img_col2:
+                st.markdown("**Grad-CAM Heatmap**")
+                # Decode base64 overlay
+                result = st.session_state['result']
+                if 'gradcam_overlay' in result:
+                    overlay_bytes = base64.b64decode(result['gradcam_overlay'])
+                    overlay_image = Image.open(io.BytesIO(overlay_bytes))
+                    st.image(overlay_image, width=None)
+                else:
+                    st.warning("Grad-CAM overlay not available")
         
+        # Prediction Results
         if 'result' in st.session_state:
             result = st.session_state['result']
+            
+            st.subheader("Prediction Results")
             
             # Prediction box
             confidence = result['confidence']
@@ -171,13 +190,13 @@ def main():
             # Confidence styling
             if confidence > 0.8:
                 conf_class = "confidence-high"
-                conf_emoji = "🎯"
+                conf_emoji = ""
             elif confidence > 0.5:
                 conf_class = "confidence-medium"
-                conf_emoji = "⚠️"
+                conf_emoji = ""
             else:
                 conf_class = "confidence-low"
-                conf_emoji = "❓"
+                conf_emoji = ""
             
             st.markdown(f"""
             <div class="prediction-box">
@@ -187,20 +206,24 @@ def main():
             """, unsafe_allow_html=True)
             
             # Probability chart
-            st.plotly_chart(
-                plot_probabilities(result['all_probabilities']),
-                use_container_width=True
-            )
+            col1, col2 = st.columns([2, 1])
             
-            # Detailed probabilities
-            with st.expander("📊 View All Class Probabilities"):
-                probs_df = pd.DataFrame(
-                    result['all_probabilities'].items(),
-                    columns=['Class', 'Probability']
+            with col1:
+                st.plotly_chart(
+                    plot_probabilities(result['all_probabilities']),
+                    use_container_width=True
                 )
-                probs_df['Probability'] = probs_df['Probability'].apply(lambda x: f"{x:.4f}")
-                probs_df = probs_df.sort_values('Probability', ascending=False)
-                st.dataframe(probs_df, use_container_width=True, hide_index=True)
+            
+            with col2:
+                # Detailed probabilities
+                with st.expander(" View All Class Probabilities"):
+                    probs_df = pd.DataFrame(
+                        result['all_probabilities'].items(),
+                        columns=['Class', 'Probability']
+                    )
+                    probs_df['Probability'] = probs_df['Probability'].apply(lambda x: f"{x:.4f}")
+                    probs_df = probs_df.sort_values('Probability', ascending=False)
+                    st.dataframe(probs_df, use_container_width=True, hide_index=True)
 
 if __name__ == "__main__":
     main()

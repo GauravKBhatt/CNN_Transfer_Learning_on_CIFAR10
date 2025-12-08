@@ -14,6 +14,7 @@ torchvision==0.16.0
 
 # Image Processing
 Pillow==10.1.0
+opencv-python-headless==4.8.1.78
 
 # Data Processing
 numpy==1.26.2
